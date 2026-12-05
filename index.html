@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growing Up by Isstudy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for surreal icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans for a dreamy, modern look -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        dream: {
+                            50: '#fcf8fa',
+                            100: '#f5ecf0',
+                            200: '#ebd8e1',
+                            300: '#e0c0cc',
+                            400: '#ce9cb0',
+                            500: '#b87993',
+                            600: '#9d5f78',
+                            700: '#7e485e',
+                            800: '#673c4d',
+                            900: '#553441',
+                        },
+                        ethereal: {
+                            cream: '#fbf9f5',
+                            peach: '#fcf2ee',
+                            lavender: '#f4f1fa',
+                            mint: '#f0f7f4',
+                            sky: '#f0f5fc',
+                        }
+                    },
+                    borderRadius: {
+                        'blob': '30% 70% 70% 30% / 30% 30% 70% 70%',
+                        'blob-alt': '50% 50% 20% 80% / 25% 80% 20% 75%',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Surrealist custom background animations and decorative floating elements */
+        body {
+            background-color: #fbf9f5;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(235, 216, 225, 0.4) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(240, 241, 270, 0.5) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(252, 242, 238, 0.6) 0px, transparent 60%);
+            background-attachment: fixed;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #553441;
+        }
+
+        .glass-surreal {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(224, 192, 204, 0.3);
+            box-shadow: 0 10px 30px rgba(184, 121, 147, 0.08);
+        }
+
+        .glass-surreal-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(235, 216, 225, 0.5);
+            box-shadow: 0 8px 24px rgba(157, 95, 120, 0.06);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-surreal-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 35px rgba(157, 95, 120, 0.12);
+            border-color: rgba(206, 156, 176, 0.7);
+        }
+
+        /* Floating dream orbs background decoration */
+        .floating-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            z-index: -1;
+            opacity: 0.5;
+            animation: floatOrb 15s ease-in-out infinite alternate;
+        }
+        @keyframes floatOrb {
+            0% { transform: translateY(0px) translateX(0px) scale(1); }
+            50% { transform: translateY(-30px) translateX(20px) scale(1.05); }
+            100% { transform: translateY(20px) translateX(-20px) scale(0.95); }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(245, 236, 240, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e0c0cc;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b87993;
+        }
+    </style>
+</head>
+<body class="h-full overflow-x-hidden flex flex-col">
+
+    <!-- Decorative Floating Orbs for Surreal Aesthetic -->
+    <div class="floating-orb w-96 h-96 bg-dream-200 top-[-10%] left-[-5%]"></div>
+    <div class="floating-orb w-[30rem] h-[30rem] bg-indigo-100 bottom-[-10%] right-[-5%]" style="animation-delay: -5s;"></div>
+    <div class="floating-orb w-80 h-80 bg-rose-100 top-[40%] right-[10%]" style="animation-delay: -10s;"></div>
+
+    <!-- Application Root Container -->
+    <div id="app" class="flex-1 flex flex-col h-full">
+        <!-- Rendered via JavaScript -->
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- JavaScript Application Core -->
+    <script>
+        // --- STATE MANAGEMENT & INITIALIZATION ---
+        const DEFAULT_STATE = {
+            profile: null, // { name, objective, course, exams: [], primaryExamIndex: 0, nextExamDate }
+            goals: {
+                weeklyQuestions: 120,
+                weeklyQuestionsTarget: 150,
+                monthlySims: 2,
+                monthlySimsTarget: 3,
+                targetAccuracy: 70,
+                weeklyReviewsTarget: 10,
+                targetScore: 800,
+                studyHoursTarget: 25
+            },
+            simulations: [], // [{ id, name, exam, date, duration, totalQuestions, areas: {}, observations, pdfName, results: {...}, questionsGraded: [] }]
+            questionsBank: [], // [{ id, questionText, subject, content, difficulty, correctAnswer, resolution, source, isFavorite, tags: [], customTags: [] }]
+            errorNotebook: [], // [{ id, simulationId, simulationName, questionNumber, subject, content, reasons: [], userNotes: "", correctConcept: "", actionPlan: "", difficulty, status: "🔴 Não revisado", priority: "🔴 Alta", notes: [], nextReviewDate: null }]
+            knowledgeMap: {}, // { [subject]: { [content]: level (0-4) } }
+            customTags: ["Preciso dominar", "Questão modelo", "Pegadinha", "Boa para revisão", "Fórmula importante"],
+            studyPlan: [], // [{ id, day, title, tasks: [{text, done}] }]
+            calendarEvents: [], // [{ id, date, title, type }]
+            diaryEntries: [], // [{ id, date, hours, questionsCount, productivity, notes, learned }]
+            customSubjects: [] // user-defined subjects
+        };
+
+        let state = JSON.parse(localStorage.getItem('growing_up_isstudy_state')) || DEFAULT_STATE;
+
+        function saveState() {
+            localStorage.setItem('growing_up_isstudy_state', JSON.stringify(state));
+        }
+
+        let currentTab = state.profile ? 'overview' : 'onboarding';
+
+        // Helper for notifications
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-5 py-3 rounded-2xl glass-surreal shadow-lg flex items-center gap-3 text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${
+                type === 'success' ? 'border-emerald-300 text-emerald-900 bg-emerald-50/90' : 'border-dream-300 text-dream-900 bg-rose-50/90'
+            }`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-500' : 'fa-circle-exclamation text-dream-500'}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-y-2', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // --- RENDER ROUTER ---
+        function render() {
+            const app = document.getElementById('app');
+            if (!state.profile) {
+                app.innerHTML = renderOnboarding();
+                attachOnboardingListeners();
+                return;
+            }
+
+            // Main Layout with Sidebar / Bottom Nav
+            app.innerHTML = `
+                <div class="flex h-screen overflow-hidden">
+                    <!-- Desktop Sidebar -->
+                    <aside class="hidden lg:flex flex-col w-72 glass-surreal border-r border-dream-200/50 z-20">
+                        <div class="p-6 flex items-center gap-3 border-b border-dream-200/40">
+                            <div class="w-10 h-10 rounded-blob bg-gradient-to-tr from-dream-400 to-dream-600 flex items-center justify-center text-white shadow-md shadow-dream-300/40">
+                                <i class="fa-solid fa-seedling text-lg"></i>
+                            </div>
+                            <div>
+                                <h1 class="font-serif font-bold text-lg text-dream-900 tracking-tight">Growing Up</h1>
+                                <p class="text-xs text-dream-600 font-medium tracking-wide">by isstudy</p>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 overflow-y-auto px-4 py-6 space-y-1">
+                            ${renderNavLinks()}
+                        </div>
+
+                        <div class="p-4 border-t border-dream-200/40 bg-dream-50/30">
+                            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/70 border border-dream-200/50">
+                                <div class="w-9 h-9 rounded-full bg-dream-200 flex items-center justify-center font-bold text-dream-800 text-sm">
+                                    ${escapeHtml(state.profile.name.charAt(0).toUpperCase())}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-dream-900 truncate">${escapeHtml(state.profile.name)}</p>
+                                    <p class="text-xs text-dream-600 truncate">${escapeHtml(state.profile.course || 'Estudante')}</p>
+                                </div>
+                                <button onclick="switchTab('settings')" class="text-dream-500 hover:text-dream-800 p-1.5 rounded-lg transition-colors" title="Configurações">
+                                    <i class="fa-solid fa-gear"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Mobile Navbar Top & Bottom -->
+                    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+                        <header class="lg:hidden flex items-center justify-between px-6 py-4 glass-surreal border-b border-dream-200/40 z-20">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-blob bg-dream-500 flex items-center justify-center text-white text-sm">
+                                    <i class="fa-solid fa-seedling"></i>
+                                </div>
+                                <span class="font-serif font-bold text-dream-900">Growing Up</span>
+                            </div>
+                            <button onclick="toggleMobileMenu()" class="p-2 text-dream-700 hover:bg-dream-100/50 rounded-xl">
+                                <i class="fa-solid fa-bars text-xl"></i>
+                            </button>
+                        </header>
+
+                        <!-- Mobile Dropdown Menu -->
+                        <div id="mobile-menu" class="hidden lg:hidden absolute top-16 left-0 right-0 glass-surreal z-50 border-b border-dream-200 shadow-xl p-4 space-y-1 max-h-[80vh] overflow-y-auto">
+                            ${renderNavLinks(true)}
+                        </div>
+
+                        <!-- Main Content Area -->
+                        <main class="flex-1 overflow-y-auto p-4 sm:p-8 relative">
+                            <div class="max-w-7xl mx-auto pb-16">
+                                ${renderActiveTabContent()}
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            `;
+            attachMainListeners();
+        }
+
+        // --- ONBOARDING VIEW ---
+        function renderOnboarding() {
+            return `
+                <div class="min-h-full flex items-center justify-center p-4 sm:p-8">
+                    <div class="w-full max-w-xl glass-surreal p-8 sm:p-12 rounded-[2.5rem] shadow-2xl relative overflow-hidden border border-dream-200">
+                        <div class="absolute -top-12 -right-12 w-48 h-48 bg-dream-200/50 rounded-full blur-2xl"></div>
+                        
+                        <div class="text-center mb-8 relative z-10">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-blob bg-gradient-to-tr from-dream-400 to-dream-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-dream-300/50">
+                                <i class="fa-solid fa-seedling"></i>
+                            </div>
+                            <span class="text-xs uppercase tracking-widest font-semibold text-dream-600 bg-dream-100/80 px-3 py-1 rounded-full">Growing Up by Isstudy</span>
+                            <h2 class="font-serif font-bold text-3xl text-dream-900 mt-3">Vamos configurar seu espaço de estudos.</h2>
+                            <p class="text-sm text-dream-700/80 mt-2">Personalize do seu jeito. O ambiente começa totalmente vazio, pronto para florescer com a sua dedicação.</p>
+                        </div>
+
+                        <form id="onboarding-form" class="space-y-6 relative z-10">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-2">Qual é o seu nome?</label>
+                                <input type="text" id="onb-name" required placeholder="Ex: Clara Silva" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 focus:outline-none focus:ring-2 focus:ring-dream-400 text-dream-900 placeholder-dream-300 transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-2">Qual é o seu objetivo?</label>
+                                <select id="onb-objective-select" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 focus:outline-none focus:ring-2 focus:ring-dream-400 text-dream-900 mb-2 transition-all">
+                                    <option value="Vestibular">Vestibular</option>
+                                    <option value="ENEM">ENEM</option>
+                                    <option value="Faculdade específica">Faculdade específica</option>
+                                    <option value="Concurso">Concurso</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                                <input type="text" id="onb-objective-custom" placeholder="Ou digite livremente seu objetivo..." class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 focus:outline-none focus:ring-2 focus:ring-dream-400 text-dream-900 placeholder-dream-300 text-sm transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-2">Qual curso você pretende fazer?</label>
+                                <input type="text" id="onb-course" required placeholder="Ex: Medicina, Engenharia, Direito..." class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 focus:outline-none focus:ring-2 focus:ring-dream-400 text-dream-900 placeholder-dream-300 transition-all">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-2">Quais provas você está preparando?</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+                                    ${['ENEM', 'Fuvest', 'Vunesp', 'Unicamp', 'UFMG', 'UFRGS', 'UFU', 'Einstein'].map(exam => `
+                                        <label class="flex items-center gap-2 p-3 rounded-xl bg-white/60 border border-dream-200 cursor-pointer hover:bg-dream-50/80 transition-all">
+                                            <input type="checkbox" name="onb-exams" value="${exam}" class="rounded text-dream-600 focus:ring-dream-400">
+                                            <span class="text-sm font-medium text-dream-900">${exam}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="onb-custom-exam" placeholder="Adicionar outra prova..." class="flex-1 px-4 py-2.5 rounded-2xl bg-white/80 border border-dream-200 text-sm text-dream-900 placeholder-dream-300 focus:outline-none focus:ring-2 focus:ring-dream-400">
+                                    <button type="button" id="add-exam-btn" class="px-4 py-2.5 bg-dream-200 text-dream-800 font-bold rounded-2xl hover:bg-dream-300 text-sm transition-all">Adicionar</button>
+                                </div>
+                                <div id="selected-exams-list" class="flex flex-wrap gap-2 mt-3"></div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-2">Quando será sua principal prova?</label>
+                                <input type="date" id="onb-date" required class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 focus:outline-none focus:ring-2 focus:ring-dream-400 text-dream-900 transition-all">
+                            </div>
+
+                            <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold shadow-lg shadow-dream-500/30 hover:shadow-xl hover:from-dream-600 hover:to-dream-800 transition-all text-center">
+                                Construir meu painel <i class="fa-solid fa-wand-magic-sparkles ml-2"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        let tempSelectedExams = [];
+        function attachOnboardingListeners() {
+            const addBtn = document.getElementById('add-exam-btn');
+            if (addBtn) {
+                addBtn.addEventListener('click', () => {
+                    const input = document.getElementById('onb-custom-exam');
+                    const val = input.value.trim();
+                    if (val && !tempSelectedExams.includes(val)) {
+                        tempSelectedExams.push(val);
+                        input.value = '';
+                        renderSelectedExamsTags();
+                    }
+                });
+            }
+
+            document.querySelectorAll('input[name="onb-exams"]').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        if (!tempSelectedExams.includes(e.target.value)) tempSelectedExams.push(e.target.value);
+                    } else {
+                        tempSelectedExams = tempSelectedExams.filter(item => item !== e.target.value);
+                    }
+                    renderSelectedExamsTags();
+                });
+            });
+
+            const form = document.getElementById('onboarding-form');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('onb-name').value.trim();
+                    const objSelect = document.getElementById('onb-objective-select').value;
+                    const objCustom = document.getElementById('onb-objective-custom').value.trim();
+                    const objective = objCustom || objSelect;
+                    const course = document.getElementById('onb-course').value.trim();
+                    const nextDate = document.getElementById('onb-date').value;
+
+                    if (tempSelectedExams.length === 0) {
+                        tempSelectedExams.push('ENEM');
+                    }
+
+                    state.profile = {
+                        name,
+                        objective,
+                        course,
+                        exams: tempSelectedExams.map(ex => ({ name: ex, date: nextDate })),
+                        primaryExamIndex: 0,
+                        nextExamDate: nextDate
+                    };
+                    saveState();
+                    showToast(`Bem-vindo(a), ${name}! Seu espaço foi criado com sucesso.`);
+                    currentTab = 'overview';
+                    render();
+                });
+            }
+        }
+
+        function renderSelectedExamsTags() {
+            const container = document.getElementById('selected-exams-list');
+            if (!container) return;
+            container.innerHTML = tempSelectedExams.map(ex => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dream-100 text-dream-800 text-xs font-semibold">
+                    ${escapeHtml(ex)}
+                    <button type="button" onclick="removeTempExam('${escapeHtml(ex)}')" class="hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button>
+                </span>
+            `).join('');
+        }
+
+        function removeTempExam(exam) {
+            tempSelectedExams = tempSelectedExams.filter(e => e !== exam);
+            renderSelectedExamsTags();
+            document.querySelectorAll('input[name="onb-exams"]').forEach(cb => {
+                if (cb.value === exam) cb.checked = false;
+            });
+        }
+
+        // --- NAVIGATION MENU ---
+        const NAV_ITEMS = [
+            { id: 'overview', label: 'Visão geral', icon: 'fa-house-chimney' },
+            { id: 'simulations', label: 'Simulados', icon: 'fa-file-lines' },
+            { id: 'errors', label: 'Caderno de erros', icon: 'fa-book-skull' },
+            { id: 'knowledge', label: 'Meu conhecimento', icon: 'fa-brain' },
+            { id: 'priorities', label: 'Prioridades', icon: 'fa-bullseye' },
+            { id: 'revision', label: 'Revisar', icon: 'fa-rotate' },
+            { id: 'questions', label: 'Questões', icon: 'fa-book-open' },
+            { id: 'evolution', label: 'Evolução', icon: 'fa-chart-line' },
+            { id: 'plan', label: 'Plano', icon: 'fa-map' },
+            { id: 'calendar', label: 'Calendário', icon: 'fa-calendar-days' },
+            { id: 'diary', label: 'Diário', icon: 'fa-book-bookmark' },
+            { id: 'goals', label: 'Metas', icon: 'fa-star' },
+            { id: 'settings', label: 'Configurações', icon: 'fa-gear' }
+        ];
+
+        function renderNavLinks(isMobile = false) {
+            return NAV_ITEMS.map(item => `
+                <button onclick="switchTab('${item.id}'); ${isMobile ? 'toggleMobileMenu()' : ''}" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-medium text-sm transition-all ${
+                    currentTab === item.id 
+                        ? 'bg-gradient-to-r from-dream-400 to-dream-600 text-white shadow-md shadow-dream-400/30 font-semibold' 
+                        : 'text-dream-800 hover:bg-dream-100/60'
+                }">
+                    <i class="fa-solid ${item.icon} w-5 text-center"></i>
+                    <span>${item.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            render();
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- ACTIVE TAB ROUTER ---
+        function renderActiveTabContent() {
+            switch(currentTab) {
+                case 'overview': return renderOverviewTab();
+                case 'simulations': return renderSimulationsTab();
+                case 'errors': return renderErrorsTab();
+                case 'knowledge': return renderKnowledgeTab();
+                case 'priorities': return renderPrioritiesTab();
+                case 'revision': return renderRevisionTab();
+                case 'questions': return renderQuestionsTab();
+                case 'evolution': return renderEvolutionTab();
+                case 'plan': return renderPlanTab();
+                case 'calendar': return renderCalendarTab();
+                case 'diary': return renderDiaryTab();
+                case 'goals': return renderGoalsTab();
+                case 'settings': return renderSettingsTab();
+                default: return renderOverviewTab();
+            }
+        }
+
+        // --- 1. OVERVIEW TAB ---
+        function renderOverviewTab() {
+            const name = state.profile?.name || 'Estudante';
+            const simsCount = state.simulations.length;
+            let totalQ = 0, totalCorrect = 0, totalWrong = 0;
+            state.simulations.forEach(s => {
+                if (s.results) {
+                    totalQ += (s.results.correct || 0) + (s.results.wrong || 0) + (s.results.blank || 0) + (s.results.annulled || 0);
+                    totalCorrect += (s.results.correct || 0);
+                    totalWrong += (s.results.wrong || 0);
+                }
+            });
+            const accuracy = totalQ > 0 ? Math.round((totalCorrect / totalQ) * 100) : 0;
+            const reviewedCount = state.errorNotebook.filter(e => e.status === '🟢 Dominado' || e.status === '🟡 Entendi parcialmente').length;
+            const pendingErrors = state.errorNotebook.filter(e => e.status === '🔴 Não revisado' || e.status === '🟠 Em revisão').length;
+
+            // Countdown calculation
+            let daysLeft = null;
+            if (state.profile?.nextExamDate) {
+                const diff = new Date(state.profile.nextExamDate) - new Date();
+                daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
+            }
+            const primaryExamName = state.profile?.exams[state.profile?.primaryExamIndex || 0]?.name || 'sua prova';
+
+            return `
+                <div class="space-y-8 animate-fadeIn">
+                    <!-- Top greeting & Countdown Banner -->
+                    <div class="glass-surreal p-6 sm:p-8 rounded-[2.5rem] relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div class="absolute -bottom-10 -right-10 w-48 h-48 bg-dream-200/40 rounded-full blur-2xl"></div>
+                        <div class="relative z-10">
+                            <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Painel Principal</span>
+                            <h2 class="font-serif font-bold text-3xl sm:text-4xl text-dream-900 mt-2">Olá, ${escapeHtml(name)}! ✨</h2>
+                            <p class="text-dream-700 mt-1">Seu jardim de estudos está pronto para crescer. Veja seu diagnóstico abaixo.</p>
+                        </div>
+                        ${daysLeft !== null && daysLeft >= 0 ? `
+                            <div class="glass-surreal-card px-6 py-4 rounded-3xl text-center border border-dream-300 relative z-10">
+                                <span class="text-xs font-bold uppercase tracking-wider text-dream-600">Contagem Regressiva</span>
+                                <div class="text-3xl sm:text-4xl font-serif font-bold text-dream-900 mt-1">${daysLeft} <span class="text-sm font-sans font-medium text-dream-700">dias</span></div>
+                                <p class="text-xs text-dream-600 mt-0.5">para ${escapeHtml(primaryExamName)}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Summary Cards Grid -->
+                    <div>
+                        <h3 class="font-serif font-bold text-xl text-dream-900 mb-4">Resumo do Desempenho</h3>
+                        ${simsCount === 0 ? `
+                            <div class="glass-surreal p-8 rounded-3xl text-center space-y-4">
+                                <div class="w-16 h-16 mx-auto rounded-blob bg-dream-100 flex items-center justify-center text-dream-500 text-2xl">
+                                    <i class="fa-solid fa-seedling"></i>
+                                </div>
+                                <p class="text-dream-800 font-medium">Você ainda não possui dados suficientes para gerar seu diagnóstico.</p>
+                                <button onclick="switchTab('simulations')" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-dream-400 to-dream-600 text-white font-bold shadow-md hover:shadow-lg transition-all">
+                                    Registrar primeiro simulado <i class="fa-solid fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div class="glass-surreal-card p-5 rounded-3xl">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-dream-600">Simulados</span>
+                                    <p class="text-3xl font-serif font-bold text-dream-900 mt-2">${simsCount}</p>
+                                    <span class="text-xs text-emerald-600 font-semibold mt-1 inline-block"><i class="fa-solid fa-check"></i> Realizados</span>
+                                </div>
+                                <div class="glass-surreal-card p-5 rounded-3xl">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-dream-600">Questões</span>
+                                    <p class="text-3xl font-serif font-bold text-dream-900 mt-2">${totalQ}</p>
+                                    <span class="text-xs text-dream-600 font-semibold mt-1 inline-block">Respondidas no total</span>
+                                </div>
+                                <div class="glass-surreal-card p-5 rounded-3xl">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-dream-600">Acertos</span>
+                                    <p class="text-3xl font-serif font-bold text-emerald-700 mt-2">${accuracy}%</p>
+                                    <span class="text-xs text-emerald-600 font-semibold mt-1 inline-block">${totalCorrect} certas / ${totalWrong} erradas</span>
+                                </div>
+                                <div class="glass-surreal-card p-5 rounded-3xl">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-dream-600">Para Revisar</span>
+                                    <p class="text-3xl font-serif font-bold text-rose-700 mt-2">${pendingErrors}</p>
+                                    <span class="text-xs text-rose-600 font-semibold mt-1 inline-block">${reviewedCount} já dominados</span>
+                                </div>
+                            </div>
+                        `}
+                    </div>
+
+                    <!-- Quick Goals & Action Bar -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-surreal p-6 rounded-3xl space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-serif font-bold text-lg text-dream-900">Metas Atuais</h4>
+                                <button onclick="switchTab('goals')" class="text-xs font-bold text-dream-600 hover:text-dream-900">Editar metas</button>
+                            </div>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-dream-800 mb-1">
+                                        <span>Questões da Semana</span>
+                                        <span>${totalQ}/${state.goals.weeklyQuestionsTarget}</span>
+                                    </div>
+                                    <div class="w-full h-2.5 rounded-full bg-dream-100 overflow-hidden">
+                                        <div class="h-full bg-dream-500 rounded-full" style="width: ${Math.min(100, (totalQ / state.goals.weeklyQuestionsTarget) * 100)}%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold text-dream-800 mb-1">
+                                        <span>Simulados do Mês</span>
+                                        <span>${simsCount}/${state.goals.monthlySimsTarget}</span>
+                                    </div>
+                                    <div class="w-full h-2.5 rounded-full bg-dream-100 overflow-hidden">
+                                        <div class="h-full bg-indigo-400 rounded-full" style="width: ${Math.min(100, (simsCount / state.goals.monthlySimsTarget) * 100)}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-surreal p-6 rounded-3xl flex flex-col justify-between space-y-4">
+                            <div>
+                                <h4 class="font-serif font-bold text-lg text-dream-900">Ações Rápidas</h4>
+                                <p class="text-xs text-dream-600 mt-1">Comece uma correção por PDF ou revise seu caderno de erros.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="switchTab('simulations'); openNewSimulationModal();" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all text-center">
+                                    <i class="fa-solid fa-file-arrow-down mr-2"></i> Novo Simulado (PDF Gabarito)
+                                </button>
+                                <button onclick="switchTab('errors')" class="py-3 px-4 rounded-2xl glass-surreal-card text-dream-800 font-bold text-sm border border-dream-300 hover:bg-dream-50 transition-all text-center">
+                                    <i class="fa-solid fa-book-skull mr-2"></i> Caderno de Erros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- 2. SIMULATIONS & PDF ANSWER KEY CORRECTION ---
+        function renderSimulationsTab() {
+            const sims = state.simulations;
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Simulados</span>
+                            <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Provas & Simulados</h2>
+                            <p class="text-sm text-dream-700">Importe gabaritos em PDF ou cadastre blocos de questões para diagnóstico profundo.</p>
+                        </div>
+                        <button onclick="openNewSimulationModal()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-plus">+ Novo simulado (Gabarito PDF)</i>
+                        </button>
+                    </div>
+
+                    ${sims.length === 0 ? `
+                        <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                            <div class="w-20 h-20 mx-auto rounded-blob bg-dream-100 flex items-center justify-center text-dream-500 text-3xl">
+                                <i class="fa-solid fa-file-circle-question"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-xl text-dream-900">Você ainda não registrou nenhum simulado.</h3>
+                            <p class="text-sm text-dream-700 max-w-md mx-auto">Cadastre seu primeiro simulado, importe o gabarito oficial e corrija de forma ágil marcando suas alternativas.</p>
+                            <button onclick="openNewSimulationModal()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-dream-400 to-dream-600 text-white font-bold shadow-md hover:shadow-lg transition-all">
+                                Registrar primeiro simulado
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            ${sims.map(sim => {
+                                const acc = sim.results ? Math.round((sim.results.correct / (sim.results.correct + sim.results.wrong || 1)) * 100) : 0;
+                                return `
+                                    <div class="glass-surreal-card p-6 rounded-3xl flex flex-col justify-between space-y-4">
+                                        <div>
+                                            <div class="flex justify-between items-start">
+                                                <span class="text-xs font-bold uppercase tracking-wider text-dream-600 bg-dream-100 px-2.5 py-1 rounded-full">${escapeHtml(sim.exam || 'Simulado')}</span>
+                                                <span class="text-xs text-dream-500 font-medium"><i class="fa-solid fa-calendar mr-1"></i>${escapeHtml(sim.date || '')}</span>
+                                            </div>
+                                            <h4 class="font-serif font-bold text-xl text-dream-900 mt-3">${escapeHtml(sim.name)}</h4>
+                                            <p class="text-xs text-dream-600 mt-1">${escapeHtml(sim.institution || 'Particular')} • ${sim.totalQuestions} questões</p>
+                                        </div>
+
+                                        <div class="flex items-center justify-between pt-4 border-t border-dream-200/50">
+                                            <div>
+                                                <span class="text-xs text-dream-600">Desempenho</span>
+                                                <p class="font-serif font-bold text-lg text-dream-900">${sim.results ? acc + '%' : 'Não corrigido'}</p>
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <button onclick="openGradingModal('${sim.id}')" class="px-4 py-2 rounded-xl bg-dream-200 text-dream-800 font-bold text-xs hover:bg-dream-300 transition-all">
+                                                    <i class="fa-solid fa-check-to-slot mr-1"></i> Corrigir / Gabarito
+                                                </button>
+                                                <button onclick="deleteSimulation('${sim.id}')" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl" title="Excluir">
+                                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+
+                    <!-- Modal Container -->
+                    <div id="simulation-modal-container"></div>
+                </div>
+            `;
+        }
+
+        // New Simulation Modal with PDF Answer Key Simulation
+        function openNewSimulationModal() {
+            const container = document.getElementById('simulation-modal-container');
+            container.innerHTML = `
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dream-900/40 backdrop-blur-sm">
+                    <div class="glass-surreal w-full max-w-2xl p-8 rounded-[2.5rem] shadow-2xl overflow-y-auto max-h-[90vh] space-y-6 animate-fadeIn">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-serif font-bold text-2xl text-dream-900">Novo Simulado & Gabarito PDF</h3>
+                            <button onclick="closeModal()" class="p-2 text-dream-700 hover:bg-dream-100 rounded-xl"><i class="fa-solid fa-xmark text-lg"></i></button>
+                        </div>
+
+                        <form id="new-sim-form" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Nome do Simulado</label>
+                                    <input type="text" id="sim-name" required placeholder="Ex: Simulado ENEM 1" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm focus:ring-2 focus:ring-dream-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Vestibular / Prova</label>
+                                    <input type="text" id="sim-exam" required placeholder="Ex: ENEM / Fuvest" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm focus:ring-2 focus:ring-dream-400">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Data</label>
+                                    <input type="date" id="sim-date" required class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm focus:ring-2 focus:ring-dream-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Total de Questões</label>
+                                    <input type="number" id="sim-total" required value="90" min="1" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm focus:ring-2 focus:ring-dream-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Tempo Usado (min)</label>
+                                    <input type="number" id="sim-time" placeholder="Ex: 300" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm focus:ring-2 focus:ring-dream-400">
+                                </div>
+                            </div>
+
+                            <!-- PDF Answer Key Import Simulation -->
+                            <div class="p-5 rounded-3xl bg-dream-50/70 border border-dashed border-dream-300 space-y-3 text-center">
+                                <div class="w-12 h-12 mx-auto rounded-full bg-dream-200/80 flex items-center justify-center text-dream-700">
+                                    <i class="fa-solid fa-file-arrow-down text-lg"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-dream-900">Importar PDF do Gabarito Oficial</h4>
+                                    <p class="text-xs text-dream-600 mt-0.5">Baixe o gabarito em PDF do site da banca e envie aqui para gerar a folha de correção rápida.</p>
+                                </div>
+                                <input type="file" id="sim-pdf-file" accept=".pdf,.txt" class="block w-full text-xs text-dream-700 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-dream-200 file:text-dream-800 hover:file:bg-dream-300 cursor-pointer">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Observações</label>
+                                <textarea id="sim-obs" rows="2" placeholder="Comentários sobre a prova..." class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm focus:ring-2 focus:ring-dream-400"></textarea>
+                            </div>
+
+                            <div class="flex justify-end gap-3 pt-4 border-t border-dream-200">
+                                <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-2xl text-dream-700 font-bold text-sm hover:bg-dream-100">Cancelar</button>
+                                <button type="submit" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold text-sm shadow-md">Criar e Iniciar Correção</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('new-sim-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('sim-name').value.trim();
+                const exam = document.getElementById('sim-exam').value.trim();
+                const date = document.getElementById('sim-date').value;
+                const totalQuestions = parseInt(document.getElementById('sim-total').value) || 90;
+                const timeUsed = parseInt(document.getElementById('sim-time').value) || 0;
+                const obs = document.getElementById('sim-obs').value.trim();
+                const fileInput = document.getElementById('sim-pdf-file');
+                const pdfName = fileInput.files.length > 0 ? fileInput.files[0].name : 'gabarito_oficial.pdf';
+
+                const newSim = {
+                    id: 'sim_' + Date.now(),
+                    name,
+                    exam,
+                    date,
+                    totalQuestions,
+                    timeUsed,
+                    observations: obs,
+                    pdfName,
+                    results: null,
+                    answers: Array.from({length: totalQuestions}, (_, i) => ({ qNum: i+1, status: 'blank', subject: 'Geral', content: 'Conteúdo ' + (i+1), errorReasons: [], correctConcept: '', actionPlan: '' }))
+                };
+
+                state.simulations.push(newSim);
+                saveState();
+                closeModal();
+                showToast('Simulado criado com sucesso! Agora faça a correção pelo gabarito.');
+                render();
+                openGradingModal(newSim.id);
+            });
+        }
+
+        // PDF Answer Key Quick Grading Interface
+        function openGradingModal(simId) {
+            const sim = state.simulations.find(s => s.id === simId);
+            if (!sim) return;
+
+            const container = document.getElementById('simulation-modal-container');
+            container.innerHTML = `
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-dream-900/40 backdrop-blur-sm">
+                    <div class="glass-surreal w-full max-w-4xl p-6 sm:p-8 rounded-[2.5rem] shadow-2xl overflow-y-auto max-h-[92vh] space-y-6 animate-fadeIn">
+                        <div class="flex justify-between items-center border-b border-dream-200 pb-4">
+                            <div>
+                                <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Correção por Gabarito (PDF: ${escapeHtml(sim.pdfName)})</span>
+                                <h3 class="font-serif font-bold text-2xl text-dream-900 mt-1">${escapeHtml(sim.name)}</h3>
+                            </div>
+                            <button onclick="closeModal(); render();" class="p-2 text-dream-700 hover:bg-dream-100 rounded-xl"><i class="fa-solid fa-xmark text-lg"></i></button>
+                        </div>
+
+                        <p class="text-xs text-dream-700">Marque rapidamente cada questão. Para as erradas, clique em "Diagnosticar Erro" para preencher os motivos e construir seu caderno de erros automaticamente.</p>
+
+                        <!-- Grid of Questions for Quick Grading -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[50vh] overflow-y-auto pr-2">
+                            ${sim.answers.map((ans, idx) => `
+                                <div class="p-4 rounded-2xl bg-white/80 border border-dream-200 flex flex-col justify-between space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-bold text-sm text-dream-900">Questão ${ans.qNum}</span>
+                                        <div class="flex gap-1">
+                                            <input type="text" placeholder="Matéria" value="${escapeHtml(ans.subject)}" onchange="updateSimAnswerProp('${sim.id}', ${idx}, 'subject', this.value)" class="w-20 px-2 py-1 text-xs rounded-lg border border-dream-200 bg-dream-50">
+                                        </div>
+                                    </div>
+
+                                    <div class="flex gap-1.5">
+                                        <button type="button" onclick="setSimAnswerStatus('${sim.id}', ${idx}, 'correct')" class="flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${ans.status === 'correct' ? 'bg-emerald-500 text-white shadow' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">Certa</button>
+                                        <button type="button" onclick="setSimAnswerStatus('${sim.id}', ${idx}, 'wrong')" class="flex-1 py-1.5 rounded-xl text-xs font-bold transition-all ${ans.status === 'wrong' ? 'bg-rose-500 text-white shadow' : 'bg-rose-50 text-rose-800 hover:bg-rose-100'}">Errada</button>
+                                        <button type="button" onclick="setSimAnswerStatus('${sim.id}', ${idx}, 'blank')" class="px-2 py-1.5 rounded-xl text-xs font-bold transition-all ${ans.status === 'blank' ? 'bg-gray-400 text-white shadow' : 'bg-gray-100 text-gray-700'}">-</button>
+                                    </div>
+
+                                    ${ans.status === 'wrong' ? `
+                                        <button type="button" onclick="openErrorDiagnosticModal('${sim.id}', ${idx})" class="w-full py-1.5 rounded-xl bg-dream-200 hover:bg-dream-300 text-dream-900 font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-stethoscope"></i> Diagnosticar Erro ${ans.errorReasons && ans.errorReasons.length > 0 ? '✓' : ''}
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex justify-between items-center pt-4 border-t border-dream-200">
+                            <span class="text-xs text-dream-600 font-medium" id="grading-summary-text">Total de questões: ${sim.totalQuestions}</span>
+                            <button onclick="finalizeSimulationGrading('${sim.id}')" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all">
+                                Salvar & Gerar Diagnóstico
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateSimAnswerProp(simId, qIdx, prop, val) {
+            const sim = state.simulations.find(s => s.id === simId);
+            if (sim && sim.answers[qIdx]) {
+                sim.answers[qIdx][prop] = val;
+                saveState();
+            }
+        }
+
+        function setSimAnswerStatus(simId, qIdx, status) {
+            const sim = state.simulations.find(s => s.id === simId);
+            if (sim && sim.answers[qIdx]) {
+                sim.answers[qIdx].status = status;
+                saveState();
+                openGradingModal(simId);
+            }
+        }
+
+        // Detailed Error Diagnostic Modal when question is marked wrong
+        function openErrorDiagnosticModal(simId, qIdx) {
+            const sim = state.simulations.find(s => s.id === simId);
+            if (!sim || !sim.answers[qIdx]) return;
+            const ans = sim.answers[qIdx];
+
+            const container = document.getElementById('simulation-modal-container');
+            const errorReasonsList = [
+                "Não sabia o conteúdo", "Esqueci o conteúdo", "Confundi conceitos", 
+                "Interpretei a questão errado", "Errei cálculo", "Falta de atenção", 
+                "Não sabia qual fórmula usar", "Não sabia como começar", "Chute", "Falta de tempo", "Outro"
+            ];
+
+            container.innerHTML += `
+                <div class="fixed inset-0 z-60 flex items-center justify-center p-4 bg-dream-900/50 backdrop-blur-md">
+                    <div class="glass-surreal w-full max-w-xl p-8 rounded-[2.5rem] shadow-2xl overflow-y-auto max-h-[90vh] space-y-6 animate-fadeIn">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-serif font-bold text-xl text-dream-900">Diagnóstico do Erro (Questão ${ans.qNum})</h3>
+                            <button onclick="openGradingModal('${simId}')" class="p-2 text-dream-700 hover:bg-dream-100 rounded-xl"><i class="fa-solid fa-xmark text-lg"></i></button>
+                        </div>
+
+                        <form id="error-diag-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-2">Por que você errou? (Selecione um ou mais)</label>
+                                <div class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-2 bg-white/60 rounded-2xl border border-dream-200">
+                                    ${errorReasonsList.map(reason => `
+                                        <label class="flex items-center gap-2 text-xs text-dream-900 font-medium">
+                                            <input type="checkbox" name="err-reason" value="${reason}" ${ans.errorReasons?.includes(reason) ? 'checked' : ''} class="rounded text-dream-600 focus:ring-dream-400">
+                                            <span>${reason}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Qual conteúdo preciso revisar?</label>
+                                <input type="text" id="diag-content" value="${escapeHtml(ans.content || '')}" placeholder="Ex: Termodinâmica" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">O que eu deveria ter entendido?</label>
+                                <textarea id="diag-concept" rows="2" placeholder="Conceito correto..." class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">${escapeHtml(ans.correctConcept || '')}</textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">O que vou fazer para não errar novamente?</label>
+                                <textarea id="diag-action" rows="2" placeholder="Plano de ação..." class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">${escapeHtml(ans.actionPlan || '')}</textarea>
+                            </div>
+
+                            <div class="flex justify-end gap-3 pt-4 border-t border-dream-200">
+                                <button type="submit" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold text-sm shadow-md">Salvar Diagnóstico</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('error-diag-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const selectedReasons = Array.from(document.querySelectorAll('input[name="err-reason"]:checked')).map(cb => cb.value);
+                const content = document.getElementById('diag-content').value.trim();
+                const correctConcept = document.getElementById('diag-concept').value.trim();
+                const actionPlan = document.getElementById('diag-action').value.trim();
+
+                ans.errorReasons = selectedReasons;
+                ans.content = content;
+                ans.correctConcept = correctConcept;
+                ans.actionPlan = actionPlan;
+                saveState();
+
+                showToast('Diagnóstico de erro registrado com sucesso!');
+                openGradingModal(simId);
+            });
+        }
+
+        function finalizeSimulationGrading(simId) {
+            const sim = state.simulations.find(s => s.id === simId);
+            if (!sim) return;
+
+            let correct = 0, wrong = 0, blank = 0;
+            sim.answers.forEach(a => {
+                if (a.status === 'correct') correct++;
+                else if (a.status === 'wrong') wrong++;
+                else blank++;
+            });
+
+            sim.results = { correct, wrong, blank, total: sim.totalQuestions };
+
+            // Automatically sync errors to Error Notebook
+            sim.answers.forEach(a => {
+                if (a.status === 'wrong') {
+                    // Check if already in error notebook
+                    const existing = state.errorNotebook.find(en => en.simulationId === simId && en.questionNumber === a.qNum);
+                    if (!existing) {
+                        state.errorNotebook.push({
+                            id: 'err_' + Date.now() + '_' + a.qNum,
+                            simulationId: simId,
+                            simulationName: sim.name,
+                            questionNumber: a.qNum,
+                            subject: a.subject || 'Geral',
+                            content: a.content || 'Conteúdo',
+                            reasons: a.errorReasons || ['Não especificado'],
+                            correctConcept: a.correctConcept || '',
+                            actionPlan: a.actionPlan || '',
+                            status: '🔴 Não revisado',
+                            priority: '🔴 Alta',
+                            notes: [],
+                            date: sim.date
+                        });
+                    }
+                }
+            });
+
+            saveState();
+            closeModal();
+            showToast('Simulado corrigido! Erros enviados ao Caderno de Erros.');
+            render();
+        }
+
+        function deleteSimulation(simId) {
+            if (confirm('Deseja excluir este simulado?')) {
+                state.simulations = state.simulations.filter(s => s.id !== simId);
+                state.errorNotebook = state.errorNotebook.filter(en => en.simulationId !== simId);
+                saveState();
+                showToast('Simulado excluído.');
+                render();
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('simulation-modal-container').innerHTML = '';
+        }
+
+        // --- 3. ERROR NOTEBOOK ---
+        function renderErrorsTab() {
+            const errors = state.errorNotebook;
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-rose-600 bg-rose-100 px-3 py-1 rounded-full">Caderno de Erros</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Erros & Correção Ativa</h2>
+                        <p class="text-sm text-dream-700">Reúna todos os seus tropeços para transformá-los em aprendizado sólido.</p>
+                    </div>
+
+                    ${errors.length === 0 ? `
+                        <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                            <div class="w-20 h-20 mx-auto rounded-blob bg-rose-100 flex items-center justify-center text-rose-500 text-3xl">
+                                <i class="fa-solid fa-book-skull"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-xl text-dream-900">Seu caderno de erros está vazio.</h3>
+                            <p class="text-sm text-dream-700">Quando você registrar erros em simulados, eles aparecerão aqui automaticamente.</p>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${errors.map(err => `
+                                <div class="glass-surreal-card p-6 rounded-3xl space-y-4">
+                                    <div class="flex justify-between items-start">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-100 px-3 py-1 rounded-full">${escapeHtml(err.subject)} • Q.${err.questionNumber}</span>
+                                        <select onchange="updateErrorStatus('${err.id}', this.value)" class="text-xs px-3 py-1 rounded-xl bg-white border border-dream-200 font-bold text-dream-900">
+                                            <option value="🔴 Não revisado" ${err.status === '🔴 Não revisado' ? 'selected' : ''}>🔴 Não revisado</option>
+                                            <option value="🟠 Em revisão" ${err.status === '🟠 Em revisão' ? 'selected' : ''}>🟠 Em revisão</option>
+                                            <option value="🟡 Entendi parcialmente" ${err.status === '🟡 Entendi parcialmente' ? 'selected' : ''}>🟡 Entendi parcialmente</option>
+                                            <option value="🟢 Dominado" ${err.status === '🟢 Dominado' ? 'selected' : ''}>🟢 Dominado</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <h4 class="font-serif font-bold text-lg text-dream-900">${escapeHtml(err.simulationName)}</h4>
+                                        <p class="text-xs text-dream-600 mt-0.5">Conteúdo: <span class="font-semibold text-dream-800">${escapeHtml(err.content)}</span></p>
+                                    </div>
+
+                                    <div class="p-3 rounded-2xl bg-rose-50/60 border border-rose-200/50 text-xs text-rose-900 space-y-1">
+                                        <p class="font-bold">Motivo(s) do erro:</p>
+                                        <p>${err.reasons.join(', ')}</p>
+                                        ${err.correctConcept ? `<p class="font-bold mt-2">O que deveria ter entendido:</p><p>${escapeHtml(err.correctConcept)}</p>` : ''}
+                                        ${err.actionPlan ? `<p class="font-bold mt-2">Plano de ação:</p><p>${escapeHtml(err.actionPlan)}</p>` : ''}
+                                    </div>
+
+                                    <div class="flex justify-between items-center pt-2 border-t border-dream-200/50">
+                                        <span class="text-xs text-dream-500">${escapeHtml(err.date || '')}</span>
+                                        <button onclick="openActiveCorrectionModal('${err.id}')" class="px-4 py-2 rounded-xl bg-dream-200 text-dream-800 font-bold text-xs hover:bg-dream-300 transition-all">
+                                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Correção Ativa
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                    <div id="error-modal-container"></div>
+                </div>
+            `;
+        }
+
+        function updateErrorStatus(errId, status) {
+            const err = state.errorNotebook.find(e => e.id === errId);
+            if (err) {
+                err.status = status;
+                saveState();
+                showToast('Status do erro atualizado.');
+            }
+        }
+
+        // Active Correction Modal
+        function openActiveCorrectionModal(errId) {
+            const err = state.errorNotebook.find(e => e.id === errId);
+            if (!err) return;
+
+            const container = document.getElementById('error-modal-container');
+            container.innerHTML = `
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dream-900/40 backdrop-blur-sm">
+                    <div class="glass-surreal w-full max-w-2xl p-8 rounded-[2.5rem] shadow-2xl overflow-y-auto max-h-[90vh] space-y-6 animate-fadeIn">
+                        <div class="flex justify-between items-center border-b border-dream-200 pb-4">
+                            <div>
+                                <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Correção Ativa</span>
+                                <h3 class="font-serif font-bold text-2xl text-dream-900 mt-1">${escapeHtml(err.subject)} • Q.${err.questionNumber}</h3>
+                            </div>
+                            <button onclick="closeErrorModal(); render();" class="p-2 text-dream-700 hover:bg-dream-100 rounded-xl"><i class="fa-solid fa-xmark text-lg"></i></button>
+                        </div>
+
+                        <div class="space-y-4 text-sm text-dream-900">
+                            <div class="p-4 rounded-2xl bg-white/80 border border-dream-200 space-y-2">
+                                <p class="font-bold text-dream-800"><i class="fa-solid fa-circle-question mr-2"></i> Reconstrução do Raciocínio</p>
+                                <p class="text-xs text-dream-700">Responda mentalmente ou anote: Onde seu raciocínio saiu do caminho neste conteúdo de <strong>${escapeHtml(err.content)}</strong>?</p>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Qual conceito principal estava sendo cobrado?</label>
+                                    <textarea id="ac-concept" rows="2" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">${escapeHtml(err.correctConcept || '')}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">O que você faria diferente agora?</label>
+                                    <textarea id="ac-action" rows="2" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">${escapeHtml(err.actionPlan || '')}</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-4 border-t border-dream-200">
+                            <div class="flex gap-2">
+                                <button onclick="updateErrorStatus('${err.id}', '🟢 Dominado'); closeErrorModal(); render();" class="px-4 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs shadow">Marcar como Dominado 🟢</button>
+                            </div>
+                            <button onclick="closeErrorModal(); render();" class="px-6 py-2.5 rounded-2xl bg-dream-200 text-dream-800 font-bold text-xs hover:bg-dream-300">Concluir Revisão</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeErrorModal() {
+            document.getElementById('error-modal-container').innerHTML = '';
+        }
+
+        // --- 4. KNOWLEDGE MAP ---
+        function renderKnowledgeTab() {
+            const subjects = Object.keys(state.knowledgeMap);
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <span class="text-xs uppercase font-bold tracking-widest text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">Mapa de Conhecimento</span>
+                            <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Meu Conhecimento</h2>
+                            <p class="text-sm text-dream-700">Organize seus conteúdos por nível de domínio (0 a 4).</p>
+                        </div>
+                        <button onclick="openAddContentModal()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Adicionar Conteúdo
+                        </button>
+                    </div>
+
+                    ${subjects.length === 0 ? `
+                        <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                            <div class="w-20 h-20 mx-auto rounded-blob bg-emerald-100 flex items-center justify-center text-emerald-600 text-3xl">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-xl text-dream-900">Seu mapa de conhecimento está vazio.</h3>
+                            <p class="text-sm text-dream-700">Adicione matérias e conteúdos para acompanhar sua evolução de domínio.</p>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${subjects.map(subj => `
+                                <div class="glass-surreal-card p-6 rounded-3xl space-y-4">
+                                    <h4 class="font-serif font-bold text-xl text-dream-900">${escapeHtml(subj)}</h4>
+                                    <div class="space-y-2">
+                                        ${Object.entries(state.knowledgeMap[subj]).map(([content, level]) => {
+                                            const colors = ['bg-rose-500', 'bg-rose-400', 'bg-amber-400', 'bg-emerald-400', 'bg-emerald-600'];
+                                            const labels = ['0 — Nunca estudei', '1 — Muita dificuldade', '2 — Entendo parcialmente', '3 — Consigo resolver', '4 — Domino'];
+                                            return `
+                                                <div class="flex items-center justify-between p-3 rounded-2xl bg-white/70 border border-dream-200/50">
+                                                    <span class="text-xs font-semibold text-dream-900">${escapeHtml(content)}</span>
+                                                    <div class="flex items-center gap-2">
+                                                        <span class="text-xs px-2.5 py-1 rounded-full text-white font-bold ${colors[level]}">${labels[level]}</span>
+                                                        <select onchange="updateKnowledgeLevel('${escapeHtml(subj)}', '${escapeHtml(content)}', this.value)" class="text-xs p-1 rounded-lg border border-dream-200">
+                                                            <option value="0" ${level===0?'selected':''}>0</option>
+                                                            <option value="1" ${level===1?'selected':''}>1</option>
+                                                            <option value="2" ${level===2?'selected':''}>2</option>
+                                                            <option value="3" ${level===3?'selected':''}>3</option>
+                                                            <option value="4" ${level===4?'selected':''}>4</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                    <div id="knowledge-modal-container"></div>
+                </div>
+            `;
+        }
+
+        function openAddContentModal() {
+            const container = document.getElementById('knowledge-modal-container');
+            container.innerHTML = `
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dream-900/40 backdrop-blur-sm">
+                    <div class="glass-surreal w-full max-w-md p-8 rounded-[2.5rem] shadow-2xl space-y-4 animate-fadeIn">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-serif font-bold text-xl text-dream-900">Adicionar Conteúdo</h3>
+                            <button onclick="closeKnowledgeModal()" class="p-2 text-dream-700 hover:bg-dream-100 rounded-xl"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <form id="knowledge-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Matéria</label>
+                                <input type="text" id="k-subj" required placeholder="Ex: Matemática" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Conteúdo</label>
+                                <input type="text" id="k-content" required placeholder="Ex: Funções Afim" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Nível de Domínio</label>
+                                <select id="k-level" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">
+                                    <option value="0">0 — Nunca estudei</option>
+                                    <option value="1">1 — Tenho muita dificuldade</option>
+                                    <option value="2">2 — Entendo parcialmente</option>
+                                    <option value="3">3 — Consigo resolver</option>
+                                    <option value="4">4 — Domino</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold text-sm shadow-md">Adicionar ao Mapa</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('knowledge-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const subj = document.getElementById('k-subj').value.trim();
+                const content = document.getElementById('k-content').value.trim();
+                const level = parseInt(document.getElementById('k-level').value);
+
+                if (!state.knowledgeMap[subj]) state.knowledgeMap[subj] = {};
+                state.knowledgeMap[subj][content] = level;
+                saveState();
+                closeKnowledgeModal();
+                showToast('Conteúdo adicionado ao mapa de conhecimento!');
+                render();
+            });
+        }
+
+        function updateKnowledgeLevel(subj, content, level) {
+            if (state.knowledgeMap[subj]) {
+                state.knowledgeMap[subj][content] = parseInt(level);
+                saveState();
+                showToast('Nível atualizado.');
+            }
+        }
+
+        function closeKnowledgeModal() {
+            document.getElementById('knowledge-modal-container').innerHTML = '';
+        }
+
+        // --- 5. PRIORITIES TAB ---
+        function renderPrioritiesTab() {
+            const errors = state.errorNotebook;
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-amber-600 bg-amber-100 px-3 py-1 rounded-full">Sistema de Prioridades</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Prioridades de Estudo</h2>
+                        <p class="text-sm text-dream-700">Analise automaticamente quais conteúdos exigem sua atenção imediata com base nos seus erros.</p>
+                    </div>
+
+                    ${errors.length === 0 ? `
+                        <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                            <div class="w-20 h-20 mx-auto rounded-blob bg-amber-100 flex items-center justify-center text-amber-600 text-3xl">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <h3 class="font-serif font-bold text-xl text-dream-900">Nenhum dado de erro suficiente.</h3>
+                            <p class="text-sm text-dream-700">Assim que você registrar simulados e erros, o sistema calculará suas prioridades automaticamente.</p>
+                        </div>
+                    ` : `
+                        <div class="space-y-4">
+                            ${errors.map(err => `
+                                <div class="glass-surreal-card p-6 rounded-3xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">🔴 Prioridade Alta</span>
+                                            <span class="text-xs font-bold text-dream-700">${escapeHtml(err.subject)}</span>
+                                        </div>
+                                        <h4 class="font-serif font-bold text-xl text-dream-900">${escapeHtml(err.content)}</h4>
+                                        <p class="text-xs text-dream-600">Este conteúdo está em alta prioridade porque você errou no simulado <span class="font-semibold">${escapeHtml(err.simulationName)}</span> e marcou os motivos: ${err.reasons.join(', ')}.</p>
+                                    </div>
+                                    <button onclick="switchTab('errors')" class="px-5 py-2.5 rounded-xl bg-dream-200 text-dream-800 font-bold text-xs hover:bg-dream-300 transition-all shrink-0">
+                                        Revisar Agora <i class="fa-solid fa-arrow-right ml-1"></i>
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // --- 6. REVISION, EVOLUTION, PLAN, CALENDAR, DIARY, GOALS, SETTINGS TABS ---
+        function renderRevisionTab() {
+            const errors = state.errorNotebook;
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Revisão Ativa</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Revisar</h2>
+                        <p class="text-sm text-dream-700">Itens pendentes e flashcards de reforço para fixar o aprendizado.</p>
+                    </div>
+                    ${errors.length === 0 ? `
+                        <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                            <p class="text-dream-800 font-medium">Nenhum item pendente de revisão no momento.</p>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${errors.map(err => `
+                                <div class="glass-surreal-card p-6 rounded-3xl space-y-3">
+                                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-dream-200 text-dream-800">🔥 Revisar agora</span>
+                                    <h4 class="font-serif font-bold text-lg text-dream-900">${escapeHtml(err.content)} (${escapeHtml(err.subject)})</h4>
+                                    <p class="text-xs text-dream-600">O que deveria ter entendido: ${escapeHtml(err.correctConcept || 'Não informado')}</p>
+                                    <button onclick="openActiveCorrectionModal('${err.id}')" class="w-full py-2.5 rounded-xl bg-dream-500 text-white font-bold text-xs shadow">Iniciar Sessão de Revisão</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderQuestionsTab() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-indigo-600 bg-indigo-100 px-3 py-1 rounded-full">Banco de Questões</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Questões Cadastradas</h2>
+                        <p class="text-sm text-dream-700">Adicione questões manualmente, resoluções e etiquetas personalizadas.</p>
+                    </div>
+                    <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-blob bg-indigo-100 flex items-center justify-center text-indigo-600 text-2xl">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                        <h3 class="font-serif font-bold text-xl text-dream-900">Seu banco de questões está vazio.</h3>
+                        <p class="text-sm text-dream-700">Cadastre questões avulsas para consulta rápida.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEvolutionTab() {
+            const simsCount = state.simulations.length;
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-purple-600 bg-purple-100 px-3 py-1 rounded-full">Evolução Acadêmica</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Evolução</h2>
+                        <p class="text-sm text-dream-700">Gráficos e tendências de desempenho ao longo do tempo.</p>
+                    </div>
+                    ${simsCount === 0 ? `
+                        <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                            <p class="text-dream-800 font-medium">Você ainda não possui dados suficientes para gerar gráficos de evolução.</p>
+                        </div>
+                    ` : `
+                        <div class="glass-surreal p-8 rounded-3xl space-y-4">
+                            <h3 class="font-serif font-bold text-xl text-dream-900">Histórico de Simulados Realizados</h3>
+                            <div class="space-y-3">
+                                ${state.simulations.map(sim => `
+                                    <div class="flex justify-between items-center p-4 rounded-2xl bg-white/70 border border-dream-200">
+                                        <div>
+                                            <h4 class="font-bold text-sm text-dream-900">${escapeHtml(sim.name)}</h4>
+                                            <span class="text-xs text-dream-600">${escapeHtml(sim.date)} • ${escapeHtml(sim.exam)}</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="font-serif font-bold text-lg text-dream-900">${sim.results ? sim.results.correct + '/' + sim.totalQuestions : 'Pendente'}</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderPlanTab() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Planejamento</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Plano de Estudo</h2>
+                        <p class="text-sm text-dream-700">Organize sua rotina semanal por matérias, simulados e revisões.</p>
+                    </div>
+                    <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-blob bg-dream-100 flex items-center justify-center text-dream-500 text-2xl">
+                            <i class="fa-solid fa-map"></i>
+                        </div>
+                        <h3 class="font-serif font-bold text-xl text-dream-900">Seu plano de estudos está vazio.</h3>
+                        <p class="text-sm text-dream-700">Crie sua rotina para começar a cumprir as tarefas da semana.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCalendarTab() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Agenda</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Calendário</h2>
+                        <p class="text-sm text-dream-700">Acompanhe simulados, revisões e a data da sua prova.</p>
+                    </div>
+                    <div class="glass-surreal p-8 rounded-3xl text-center space-y-4">
+                        <p class="text-xs font-bold text-dream-700 uppercase tracking-wider">Próxima Prova Cadastrada</p>
+                        <h3 class="font-serif font-bold text-2xl text-dream-900">${escapeHtml(state.profile?.exams[state.profile?.primaryExamIndex || 0]?.name || 'Prova')}</h3>
+                        <p class="text-sm text-dream-600">Data: ${escapeHtml(state.profile?.nextExamDate || 'Não definida')}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDiaryTab() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Reflexão Diária</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Diário de Estudos</h2>
+                        <p class="text-sm text-dream-700">Registre suas horas, produtividade e o que aprendeu em cada jornada.</p>
+                    </div>
+                    <div class="glass-surreal p-12 rounded-[2.5rem] text-center space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-blob bg-dream-100 flex items-center justify-center text-dream-500 text-2xl">
+                            <i class="fa-solid fa-book-bookmark"></i>
+                        </div>
+                        <h3 class="font-serif font-bold text-xl text-dream-900">Nenhum registro no diário ainda.</h3>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGoalsTab() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-amber-600 bg-amber-100 px-3 py-1 rounded-full">Metas & Alvos</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Metas de Desempenho</h2>
+                        <p class="text-sm text-dream-700">Ajuste suas metas semanais e mensais conforme sua evolução.</p>
+                    </div>
+
+                    <form id="goals-form" class="glass-surreal p-8 rounded-[2.5rem] space-y-6 max-w-xl">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Meta semanal de questões</label>
+                            <input type="number" id="goal-q" value="${state.goals.weeklyQuestionsTarget}" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Meta mensal de simulados</label>
+                            <input type="number" id="goal-sim" value="${state.goals.monthlySimsTarget}" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-dream-800 mb-1">Percentual de acertos desejado (%)</label>
+                            <input type="number" id="goal-acc" value="${state.goals.targetAccuracy}" class="w-full px-4 py-3 rounded-2xl bg-white/80 border border-dream-200 text-sm">
+                        </div>
+                        <button type="submit" class="w-full py-4 rounded-2xl bg-gradient-to-r from-dream-500 to-dream-700 text-white font-bold text-sm shadow-md">Salvar Metas</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function renderSettingsTab() {
+            return `
+                <div class="space-y-6 animate-fadeIn">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-widest text-dream-600 bg-dream-100 px-3 py-1 rounded-full">Configurações do Perfil</span>
+                        <h2 class="font-serif font-bold text-3xl text-dream-900 mt-2">Configurações & Privacidade</h2>
+                        <p class="text-sm text-dream-700">Seus dados pertencem a você. Exporte ou limpe seus registros a qualquer momento.</p>
+                    </div>
+
+                    <div class="glass-surreal p-8 rounded-[2.5rem] space-y-6 max-w-xl">
+                        <div class="space-y-3">
+                            <h4 class="font-serif font-bold text-lg text-dream-900">Gerenciamento de Dados</h4>
+                            <p class="text-xs text-dream-600">Você pode exportar todos os seus dados em formato JSON ou apagar completamente para reiniciar o painel.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="exportData()" class="px-5 py-3 rounded-2xl bg-dream-200 text-dream-800 font-bold text-xs hover:bg-dream-300 transition-all">
+                                <i class="fa-solid fa-download mr-1"></i> Exportar Meus Dados
+                            </button>
+                            <button onclick="resetAllData()" class="px-5 py-3 rounded-2xl bg-rose-100 text-rose-700 font-bold text-xs hover:bg-rose-200 transition-all">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Apagar Todos os Dados
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- ATTACH MAIN LISTENERS & UTILS ---
+        function attachMainListeners() {
+            const goalsForm = document.getElementById('goals-form');
+            if (goalsForm) {
+                goalsForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    state.goals.weeklyQuestionsTarget = parseInt(document.getElementById('goal-q').value) || 150;
+                    state.goals.monthlySimsTarget = parseInt(document.getElementById('goal-sim').value) || 3;
+                    state.goals.targetAccuracy = parseInt(document.getElementById('goal-acc').value) || 70;
+                    saveState();
+                    showToast('Metas atualizadas com sucesso!');
+                });
+            }
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", "growing_up_isstudy_backup.json");
+            document.body.appendChild(dlAnchorElem);
+            dlAnchorElem.click();
+            dlAnchorElem.remove();
+            showToast('Dados exportados com sucesso!');
+        }
+
+        function resetAllData() {
+            if (confirm('Tem certeza de que deseja apagar todos os dados e reiniciar o aplicativo? Esta ação não pode ser desfeita.')) {
+                localStorage.removeItem('growing_up_isstudy_state');
+                state = DEFAULT_STATE;
+                currentTab = 'onboarding';
+                render();
+                showToast('Todos os dados foram apagados.', 'error');
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Initial Boot
+        window.onload = function() {
+            render();
+        };
+    </script>
+</body>
+</html>
